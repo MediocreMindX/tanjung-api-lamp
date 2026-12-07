@@ -1,5 +1,6 @@
-// The world of Tanjung Api: one scene, five hotspots, one chain of puzzles.
+// The world of Tanjung Api: one scene, six hotspots, one chain of puzzles.
 // Laras must light the great lamp before the 5-minute night deadline:
+//   0. look through Pak Darman's old telescope (a ship waits for the light),
 //   1. talk to Pak Darman, the old fisherman (he points at the chest),
 //   2. take the oil can from the porch table,
 //   3. take the brass key by the cottage door,
@@ -30,6 +31,7 @@ export const ITEMS = {
 export const HOTSPOTS = [
   { id: 'oil', label: 'Oil Can', x: 268, y: 492, w: 64, h: 58 },
   { id: 'key', label: 'Brass Key', x: 316, y: 436, w: 38, h: 48 },
+  { id: 'scope', label: 'Old Telescope', x: 536, y: 420, w: 76, h: 110 },
   { id: 'fisherman', label: 'Pak Darman', x: 812, y: 428, w: 128, h: 128 },
   { id: 'chest', label: 'Old Chest', x: 428, y: 540, w: 96, h: 72 },
   { id: 'lamp', label: 'The Great Lamp', x: 1004, y: 118, w: 96, h: 96 },
@@ -44,7 +46,7 @@ export function createWorld() {
       timeLeft: NIGHT_SECONDS,
       inventory: [],
       selected: null,
-      flags: { talked: false, oilTaken: false, keyTaken: false, chestOpen: false, flintTaken: false, lampOiled: false, lampLit: false },
+      flags: { talked: false, scoped: false, oilTaken: false, keyTaken: false, chestOpen: false, flintTaken: false, lampOiled: false, lampLit: false },
       dialogue: null,
       hint: 'Light the great lamp before nightfall.',
       steps: 0,
@@ -70,8 +72,7 @@ export function createWorld() {
   function clickHotspot(id) {
     let ev = 0;
     state.steps += 1;
-    if (id === 'oil') {
-      if (!state.flags.oilTaken) {
+    if (id === 'oil') {      if (!state.flags.oilTaken) {
         state.flags.oilTaken = true;
         take(ITEM_OIL);
         ev |= EVENT_PICKUP;
@@ -87,6 +88,14 @@ export function createWorld() {
         say('Laras', 'The brass key. It should open the old chest by the wall.');
       } else {
         say('Laras', 'The hook is bare. The key is with me.');
+      }
+    } else if (id === 'scope') {
+      if (!state.flags.scoped) {
+        state.flags.scoped = true;
+        ev |= EVENT_TALK;
+        say('Laras', 'Through the old telescope — a ship, far out, waiting for our light. One more reason the lamp must burn tonight.');
+      } else {
+        say('Laras', 'The ship is still out there, waiting for the lamp.');
       }
     } else if (id === 'fisherman') {
       state.flags.talked = true;
@@ -175,9 +184,9 @@ export function createWorld() {
     return 0;
   }
 
-  /** Score: a base for finishing, plus two points per second of dusk spared. */
+  /** Score: a base for finishing, plus two points per second of dusk spared, plus 25 for spotting the ship through the telescope. */
   function score() {
-    return state.won ? 100 + Math.round(state.timeLeft) * 2 : 0;
+    return state.won ? 100 + Math.round(state.timeLeft) * 2 + (state.flags.scoped ? 25 : 0) : 0;
   }
 
   return { state, clickHotspot, hotspotAt, selectSlot, start, step, score, freshState };

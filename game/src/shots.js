@@ -12,12 +12,13 @@ export function stageShot(name, world) {
   const state = world.state;
   if (name === 'play') {
     world.start();
-    // Mid-game: oil can and brass key in the bag, Pak Darman's hint on
-    // screen, hovering over the old chest.
+    // Mid-game: oil can and brass key in the bag, the telescope's ship
+    // spotted, Pak Darman's hint on screen, hovering over the telescope.
     act(world, 'oil');
     act(world, 'key');
     act(world, 'fisherman');
-    state.hover = 'chest';
+    act(world, 'scope');
+    state.hover = 'scope';
     state.timeLeft = 232;
     return { screen: 'play' };
   }

@@ -116,6 +116,20 @@ export function createRenderer(canvas) {
     ctx.lineTo(330, 330);
     ctx.closePath();
     ctx.fill();
+    // A ship waiting out at sea for the lamp, tiny lantern at its mast.
+    ctx.fillStyle = '#14203a';
+    ctx.beginPath();
+    ctx.moveTo(168, 372);
+    ctx.lineTo(232, 372);
+    ctx.lineTo(222, 384);
+    ctx.lineTo(178, 384);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillRect(198, 340, 4, 32);
+    ctx.fillStyle = '#ffd98c';
+    ctx.beginPath();
+    ctx.arc(200, 336, 4, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function drawGround() {
@@ -297,6 +311,43 @@ export function createRenderer(canvas) {
       ctx.fillStyle = '#d8b45a';
       ctx.beginPath();
       ctx.arc(476, 566, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawTelescope(state) {
+    // Pak Darman's old brass telescope on a wooden tripod, by the path.
+    const x = 574;
+    const y = 548;
+    ctx.strokeStyle = '#5d4630';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(x, y - 60);
+    ctx.lineTo(x - 22, y);
+    ctx.moveTo(x, y - 60);
+    ctx.lineTo(x + 22, y);
+    ctx.moveTo(x, y - 60);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    // Brass tube, angled up toward the sea.
+    ctx.save();
+    ctx.translate(x, y - 72);
+    ctx.rotate(-0.5);
+    ctx.fillStyle = '#b08a3a';
+    rr(ctx, -34, -9, 68, 18, 8);
+    ctx.fill();
+    ctx.fillStyle = '#d8b45a';
+    rr(ctx, -34, -9, 14, 18, 6);
+    ctx.fill();
+    ctx.fillStyle = '#22303f';
+    ctx.beginPath();
+    ctx.arc(34, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    if (state.flags.scoped) {
+      ctx.fillStyle = 'rgba(255,233,168,0.9)';
+      ctx.beginPath();
+      ctx.arc(608, 430, 4, 0, Math.PI * 2);
       ctx.fill();
     }
   }
@@ -626,6 +677,7 @@ export function createRenderer(canvas) {
     drawGround();
     drawLighthouse(state, t);
     drawCottage(state);
+    drawTelescope(state);
     drawJetty(state, t);
     drawLaras(state, t);
     drawHotspots(state, t);
@@ -633,7 +685,7 @@ export function createRenderer(canvas) {
     if (screen !== SCREEN_TITLE) drawDialogue(state);
     drawInventory(state);
     if (screen === SCREEN_TITLE) drawTitle(state, best);
-    else if (screen === SCREEN_WIN) drawEnd(state, state.won ? 100 + Math.round(state.timeLeft) * 2 : 0, true);
+    else if (screen === SCREEN_WIN) drawEnd(state, state.won ? 100 + Math.round(state.timeLeft) * 2 + (state.flags.scoped ? 25 : 0) : 0, true);
     else if (screen === SCREEN_OVER) drawEnd(state, 0, false);
   }
 
